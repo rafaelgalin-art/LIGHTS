@@ -134,17 +134,18 @@
     </div>
   </div>
 
-  <button type="submit" class="primary">שמירה ושליחה במייל</button>
+  <button type="submit" class="primary">➕ הוספת התקלה לסיור</button>
 </form>
 
 <section class="card">
-  <h2>דיווחים בסיור הזה (<span id="countLabel">0</span>)</h2>
+  <h2>תקלות בסיור הנוכחי (<span id="countLabel">0</span>)</h2>
+  <p class="hint" style="margin-top:0">ממשיכים להוסיף תקלות לאורך כל הסיור. בסוף הסיור שולחים דוח אחד שמרכז את כולן.</p>
   <div id="list"><p class="hint">עדיין אין דיווחים.</p></div>
   <div class="row" style="margin-top:12px">
-    <a id="mailBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:8px;padding:12px">✉️ שליחה במייל</a>
+    <a id="mailBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:8px;padding:12px">✉️ סיום הסיור ושליחת דוח מרוכז</a>
     <button type="button" id="csvBtn">⬇️ הורדת קובץ Excel ‏(CSV)</button>
   </div>
-  <button type="button" id="clearBtn" style="margin-top:8px;width:100%;color:var(--danger)">ניקוי הדיווחים מהמכשיר</button>
+  <button type="button" id="clearBtn" style="margin-top:8px;width:100%;color:var(--danger)">🔄 התחלת סיור חדש (מחיקת התקלות)</button>
 </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -226,19 +227,26 @@
     };
     var r = load(); r.push(rep);
     if (!save(r)) { rep.photo = ''; r[r.length - 1] = rep; if (!save(r)) { toast('השמירה נכשלה, המכשיר מלא', true); return; } toast('נשמר בלי התמונה (אין מספיק מקום)'); }
-    else toast('✓ הדיווח נשמר');
+    else toast('✓ נוסף לסיור (' + r.length + ' תקלות עד עכשיו)');
     try { localStorage.setItem(NAME_KEY, rep.reporter); } catch (e2) {}
     var name = rep.reporter; form.reset(); $('reporter').value = name; $('when').value = nowLocal(); $('count').value = 1;
     gps = null; photoData = ''; $('gpsStatus').textContent = ''; $('photoPreview').style.display = 'none';
     render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-    var mail = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('תקלת תאורת חוץ: ' + rep.building + ' (' + rep.count + ' גופים, ' + rep.urgency + ')') + '&body=' + encodeURIComponent(summary([rep]));
-    var w = null; try { w = window.open(mail, '_blank'); } catch (e3) {}
-    if (!w) { try { window.location.href = mail; } catch (e4) {} }
   });
 
   function summary(list) {
     var r = list || load();
-    return '💡 דיווח תקלות תאורת חוץ (' + r.length + ' דיווחים)\n\n' + r.map(function (x, i) {
+    var total = r.reduce(function (a, x) { return a + x.count; }, 0);
+    var blds = new Set(r.map(function (x) { return x.building; })).size;
+    var hz = r.filter(function (x) { return x.urgency === 'סכנה בטיחותית'; }).length;
+    var reps = Array.from(new Set(r.map(function (x) { return x.reporter; }))).join(', ');
+    var whens = r.map(function (x) { return x.when; }).sort();
+    var head = '💡 דוח סיור: תקלות בתאורת חוץ\n' +
+      'מדווח: ' + reps + '\n' +
+      'זמן הסיור: ' + fmt(whens[0]) + (whens.length > 1 ? ' עד ' + fmt(whens[whens.length - 1]).slice(11) : '') + '\n' +
+      'סה"כ: ' + r.length + ' תקלות, ' + total + ' גופי תאורה, ' + blds + ' מבנים' +
+      (hz ? '\n⚠️ סכנות בטיחותיות: ' + hz : '') + '\n\n';
+    return head + r.map(function (x, i) {
       return (i + 1) + '. ' + x.building + ': ' + x.count + ' גופים, ' + x.faults.join(', ') +
         (x.fixture ? ' (' + x.fixture + ')' : '') + '\n   דחיפות: ' + x.urgency +
         (x.location ? '\n   מיקום: ' + x.location : '') +
@@ -249,7 +257,7 @@
 
   function updateMail() {
     var r = load();
-    $('mailBtn').href = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('דיווח תקלות תאורת חוץ ' + new Date().toLocaleDateString('he-IL') + ' (' + r.length + ' דיווחים)') + '&body=' + encodeURIComponent(summary());
+    $('mailBtn').href = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('דוח סיור תאורת חוץ ' + new Date().toLocaleDateString('he-IL') + ': ' + r.length + ' תקלות, ' + r.reduce(function (a, x) { return a + x.count; }, 0) + ' גופים') + '&body=' + encodeURIComponent(summary());
   }
   $('mailBtn').addEventListener('click', function (e) {
     if (!load().length) { e.preventDefault(); toast('אין דיווחים לשליחה', true); return; }
@@ -270,8 +278,8 @@
   var clearArmed = false;
   $('clearBtn').addEventListener('click', function () {
     if (!clearArmed) { clearArmed = true; this.textContent = 'ללחוץ שוב לאישור המחיקה'; var b = this;
-      setTimeout(function () { clearArmed = false; b.textContent = 'ניקוי הדיווחים מהמכשיר'; }, 4000); return; }
-    save([]); clearArmed = false; this.textContent = 'ניקוי הדיווחים מהמכשיר'; render(); toast('הדיווחים נמחקו');
+      setTimeout(function () { clearArmed = false; b.textContent = '🔄 התחלת סיור חדש (מחיקת התקלות)'; }, 4000); return; }
+    save([]); clearArmed = false; this.textContent = '🔄 התחלת סיור חדש (מחיקת התקלות)'; render(); toast('סיור חדש התחיל');
   });
 
   render();

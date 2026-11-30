@@ -18,4 +18,4 @@
 A digital form that workers fill in during patrols to report faulty outdoor lighting: the nearest building, the number of faulty fixtures, the type of fault, location, an optional photo, the reporter, the date and time, and the urgency.
 
 ## שימוש
-פותחים את `index.html` בטלפון (למשל דרך GitHub Pages), ממלאים דיווח על כל תקלה ולוחצים "שמירה ושליחה במייל". נפתח מייל מוכן לכתובות שהוגדרו, ושולחים. הדיווחים נשמרים בטלפון. בסוף הסיור לוחצים "שליחה במייל" או "הורדת קובץ Excel".
+פותחים את `index.html` בטלפון (למשל דרך GitHub Pages), מוסיפים כל תקלה לסיור עם "הוספת התקלה לסיור". בסוף הסיור לוחצים "סיום הסיור ושליחת דוח מרוכז", ונפתח מייל אחד שמרכז את כל התקלות. הדיווחים נשמרים בטלפון. אפשר גם להוריד קובץ Excel.
