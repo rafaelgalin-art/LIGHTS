@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a5f">
+<title>דיווח תקלות תאורת חוץ</title>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #fff; --text: #1b2430; --muted: #5d6b7a;
+    --border: #d3dae3; --accent: #1f3a5f; --accent-2: #f2b705; --danger: #c0392b; --ok: #1e8449;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11161d; --card: #1a222c; --text: #e8edf3; --muted: #9aa8b7; --border: #2e3a48; --accent: #6ea0dc; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, "Segoe UI", Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+  header { background: #1f3a5f; color: #fff; padding: 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
+  form, .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .field { margin-bottom: 16px; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 6px; }
+  .req { color: var(--danger); }
+  .hint { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  input[type=text], input[type=number], input[type=datetime-local], select, textarea {
+    width: 100%; padding: 12px; font-size: 17px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font-family: inherit; }
+  textarea { min-height: 80px; resize: vertical; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { font-weight: 400; margin: 0; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 999px; cursor: pointer; background: var(--bg); }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips label:has(input:checked) { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stepper { display: flex; align-items: stretch; gap: 8px; }
+  .stepper button { width: 52px; font-size: 1.4rem; }
+  .stepper input { text-align: center; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); padding: 12px; cursor: pointer; }
+  .primary { width: 100%; background: var(--accent-2); color: #1b2430; border: 0; font-weight: 700; font-size: 1.1rem; padding: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 140px; }
+  #photoPreview { max-width: 100%; border-radius: 8px; margin-top: 8px; display: none; }
+  #gpsStatus { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .toast { position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 528px; margin: 0 auto;
+    background: var(--ok); color: #fff; padding: 14px; border-radius: 10px; text-align: center; display: none; }
+  .report { border-top: 1px solid var(--border); padding: 10px 0; font-size: .95rem; }
+  .report:first-child { border-top: 0; }
+  .report b { display: block; }
+  .badge { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--border); }
+  .badge.high { background: var(--danger); color: #fff; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💡 דיווח תקלות תאורת חוץ</h1>
+  <p>מלאו את הטופס בכל נקודה שבה נמצאה תקלה במהלך הסיור</p>
+</header>
+<main>
+<form id="form" novalidate>
+  <div class="field">
+    <label for="building">שם המבנה הקרוב <span class="req">*</span></label>
+    <input type="text" id="building" name="building" list="buildingList" required autocomplete="off" placeholder="לדוגמה: בניין 12, אולם ספורט">
+    <datalist id="buildingList"></datalist>
+  </div>
+
+  <div class="field">
+    <label for="count">כמות גופי תאורה תקולים <span class="req">*</span></label>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="הפחת">−</button>
+      <input type="number" id="count" name="count" min="1" value="1" inputmode="numeric" required>
+      <button type="button" data-step="1" aria-label="הוסף">+</button>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>סוג התקלה <span class="req">*</span> <span class="hint">(אפשר לבחור כמה)</span></legend>
+    <div class="chips" id="faultTypes">
+      <label><input type="checkbox" name="fault" value="כבוי לגמרי">כבוי לגמרי</label>
+      <label><input type="checkbox" name="fault" value="מהבהב">מהבהב</label>
+      <label><input type="checkbox" name="fault" value="אור חלש">אור חלש</label>
+      <label><input type="checkbox" name="fault" value="אחר">אחר</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>סוג גוף התאורה</legend>
+    <div class="chips">
+      <label><input type="radio" name="fixture" value="עמוד תאורה">עמוד תאורה</label>
+      <label><input type="radio" name="fixture" value="פנס קיר">פנס קיר</label>
+      <label><input type="radio" name="fixture" value="אחר">אחר</label>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="location">תיאור המיקום</label>
+    <input type="text" id="location" name="location" placeholder="לדוגמה: צד מזרחי, ליד הכניסה הראשית">
+    <button type="button" id="gpsBtn" style="margin-top:8px;width:100%">📍 הוסף מיקום GPS</button>
+    <div id="gpsStatus"></div>
+  </div>
+
+  <fieldset>
+    <legend>דחיפות <span class="req">*</span></legend>
+    <div class="chips">
+      <label><input type="radio" name="urgency" value="רגילה" checked>רגילה</label>
+      <label><input type="radio" name="urgency" value="גבוהה">גבוהה</label>
+      <label><input type="radio" name="urgency" value="סכנה בטיחותית">⚠️ סכנה בטיחותית</label>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="photo">תמונה <span class="hint">(לא חובה)</span></label>
+    <input type="file" id="photo" accept="image/*" capture="environment">
+    <img id="photoPreview" alt="תצוגה מקדימה">
+  </div>
+
+  <div class="field">
+    <label for="notes">הערות</label>
+    <textarea id="notes" name="notes" placeholder="כל מידע נוסף"></textarea>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="reporter">שם המדווח <span class="req">*</span></label>
+      <input type="text" id="reporter" name="reporter" required autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="when">תאריך ושעה</label>
+      <input type="datetime-local" id="when" name="when">
+    </div>
+  </div>
+
+  <button type="submit" class="primary">➕ הוספת התקלה לסיור</button>
+</form>
+
+<section class="card">
+  <h2>תקלות בסיור הנוכחי (<span id="countLabel">0</span>)</h2>
+  <p class="hint" style="margin-top:0">ממשיכים להוסיף תקלות לאורך כל הסיור. בסוף הסיור שולחים דוח אחד שמרכז את כולן.</p>
+  <div id="list"><p class="hint">עדיין אין דיווחים.</p></div>
+  <div class="row" style="margin-top:12px">
+    <a id="mailBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:8px;padding:12px">✉️ סיום הסיור ושליחת דוח מרוכז</a>
+    <button type="button" id="csvBtn">⬇️ הורדת קובץ Excel ‏(CSV)</button>
+  </div>
+  <button type="button" id="clearBtn" style="margin-top:8px;width:100%;color:var(--danger)">🔄 התחלת סיור חדש (מחיקת התקלות)</button>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'lights.reports.v1', NAME_KEY = 'lights.reporter';
+  var EMAILS = ['refaelga@iaa.gov.il', 'mordibe@iaa.gov.il'];
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), gps = null;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function save(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); return true; } catch (e) { return false; } }
+  function nowLocal() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+  function fmt(v) { return v ? v.replace('T', ' ') : ''; }
+  function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.style.background = bad ? 'var(--danger)' : 'var(--ok)';
+    t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 2500); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  $('when').value = nowLocal();
+  try { $('reporter').value = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () { var c = $('count'); c.value = Math.max(1, (parseInt(c.value, 10) || 1) + parseInt(b.dataset.step, 10)); });
+  });
+
+  $('gpsBtn').addEventListener('click', function () {
+    if (!navigator.geolocation) { $('gpsStatus').textContent = 'המכשיר לא תומך ב-GPS'; return; }
+    $('gpsStatus').textContent = 'מאתר מיקום…';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      gps = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) };
+      $('gpsStatus').textContent = '✓ מיקום נשמר (' + gps.lat + ', ' + gps.lng + ')';
+    }, function () { $('gpsStatus').textContent = 'לא הצלחנו לאתר מיקום. אפשר לכתוב תיאור במקום.'; },
+    { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  var photoData = '';
+  $('photo').addEventListener('change', function (e) {
+    var f = e.target.files[0]; photoData = '';
+    if (!f) { $('photoPreview').style.display = 'none'; return; }
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var s = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      photoData = c.toDataURL('image/jpeg', 0.7); $('photoPreview').src = photoData; $('photoPreview').style.display = 'block';
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
+  function render() {
+    var r = load(); $('countLabel').textContent = r.length;
+    var dl = $('buildingList'); dl.innerHTML = '';
+    Array.from(new Set(r.map(function (x) { return x.building; }))).forEach(function (b) { var o = document.createElement('option'); o.value = b; dl.appendChild(o); });
+    if (!r.length) { $('list').innerHTML = '<p class="hint">עדיין אין דיווחים.</p>'; return; }
+    $('list').innerHTML = r.slice().reverse().map(function (x) {
+      return '<div class="report"><b>' + esc(x.building) + ' · ' + x.count + ' גופים</b>' +
+        esc(x.faults.join(', ')) + (x.location ? ' · ' + esc(x.location) : '') +
+        '<br><span class="badge' + (x.urgency !== 'רגילה' ? ' high' : '') + '">' + esc(x.urgency) + '</span> ' +
+        '<span class="hint">' + esc(fmt(x.when)) + ' · ' + esc(x.reporter) + '</span></div>';
+    }).join('');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var faults = Array.from(form.querySelectorAll('input[name=fault]:checked')).map(function (i) { return i.value; });
+    var missing = [];
+    if (!$('building').value.trim()) missing.push('שם המבנה');
+    if (!(parseInt($('count').value, 10) >= 1)) missing.push('כמות');
+    if (!faults.length) missing.push('סוג התקלה');
+    if (!$('reporter').value.trim()) missing.push('שם המדווח');
+    if (missing.length) { toast('חסר: ' + missing.join(', '), true); return; }
+    var fx = form.querySelector('input[name=fixture]:checked');
+    var rep = {
+      id: Date.now(), building: $('building').value.trim(), count: parseInt($('count').value, 10), faults: faults,
+      fixture: fx ? fx.value : '', location: $('location').value.trim(), gps: gps,
+      urgency: form.querySelector('input[name=urgency]:checked').value, notes: $('notes').value.trim(),
+      reporter: $('reporter').value.trim(), when: $('when').value || nowLocal(), photo: photoData
+    };
+    var r = load(); r.push(rep);
+    if (!save(r)) { rep.photo = ''; r[r.length - 1] = rep; if (!save(r)) { toast('השמירה נכשלה, המכשיר מלא', true); return; } toast('נשמר בלי התמונה (אין מספיק מקום)'); }
+    else toast('✓ נוסף לסיור (' + r.length + ' תקלות עד עכשיו)');
+    try { localStorage.setItem(NAME_KEY, rep.reporter); } catch (e2) {}
+    var name = rep.reporter; form.reset(); $('reporter').value = name; $('when').value = nowLocal(); $('count').value = 1;
+    gps = null; photoData = ''; $('gpsStatus').textContent = ''; $('photoPreview').style.display = 'none';
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function summary(list) {
+    var r = list || load();
+    var total = r.reduce(function (a, x) { return a + x.count; }, 0);
+    var blds = new Set(r.map(function (x) { return x.building; })).size;
+    var hz = r.filter(function (x) { return x.urgency === 'סכנה בטיחותית'; }).length;
+    var reps = Array.from(new Set(r.map(function (x) { return x.reporter; }))).join(', ');
+    var whens = r.map(function (x) { return x.when; }).sort();
+    var head = '💡 דוח סיור: תקלות בתאורת חוץ\n' +
+      'מדווח: ' + reps + '\n' +
+      'זמן הסיור: ' + fmt(whens[0]) + (whens.length > 1 ? ' עד ' + fmt(whens[whens.length - 1]).slice(11) : '') + '\n' +
+      'סה"כ: ' + r.length + ' תקלות, ' + total + ' גופי תאורה, ' + blds + ' מבנים' +
+      (hz ? '\n⚠️ סכנות בטיחותיות: ' + hz : '') + '\n\n';
+    return head + r.map(function (x, i) {
+      return (i + 1) + '. ' + x.building + ': ' + x.count + ' גופים, ' + x.faults.join(', ') +
+        (x.fixture ? ' (' + x.fixture + ')' : '') + '\n   דחיפות: ' + x.urgency +
+        (x.location ? '\n   מיקום: ' + x.location : '') +
+        (x.gps ? '\n   https://maps.google.com/?q=' + x.gps.lat + ',' + x.gps.lng : '') +
+        (x.notes ? '\n   הערות: ' + x.notes : '') + '\n   ' + fmt(x.when) + ', ' + x.reporter;
+    }).join('\n\n');
+  }
+
+  function updateMail() {
+    var r = load();
+    $('mailBtn').href = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('דוח סיור תאורת חוץ ' + new Date().toLocaleDateString('he-IL') + ': ' + r.length + ' תקלות, ' + r.reduce(function (a, x) { return a + x.count; }, 0) + ' גופים') + '&body=' + encodeURIComponent(summary());
+  }
+  $('mailBtn').addEventListener('click', function (e) {
+    if (!load().length) { e.preventDefault(); toast('אין דיווחים לשליחה', true); return; }
+    updateMail();
+  });
+
+  $('csvBtn').addEventListener('click', function () {
+    var r = load(); if (!r.length) { toast('אין דיווחים להורדה', true); return; }
+    var head = ['תאריך ושעה', 'מבנה קרוב', 'כמות', 'סוג תקלה', 'סוג גוף', 'מיקום', 'GPS', 'דחיפות', 'הערות', 'מדווח', 'תמונה'];
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var rows = r.map(function (x) { return [fmt(x.when), x.building, x.count, x.faults.join(', '), x.fixture, x.location,
+      x.gps ? x.gps.lat + ',' + x.gps.lng : '', x.urgency, x.notes, x.reporter, x.photo ? 'יש' : ''].map(q).join(','); });
+    var blob = new Blob(['﻿' + [head.map(q).join(',')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'lights-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  });
+
+  var clearArmed = false;
+  $('clearBtn').addEventListener('click', function () {
+    if (!clearArmed) { clearArmed = true; this.textContent = 'ללחוץ שוב לאישור המחיקה'; var b = this;
+      setTimeout(function () { clearArmed = false; b.textContent = '🔄 התחלת סיור חדש (מחיקת התקלות)'; }, 4000); return; }
+    save([]); clearArmed = false; this.textContent = '🔄 התחלת סיור חדש (מחיקת התקלות)'; render(); toast('סיור חדש התחיל');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
