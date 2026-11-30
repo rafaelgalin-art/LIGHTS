@@ -141,6 +141,7 @@
   <h2>דיווחים בסיור הזה (<span id="countLabel">0</span>)</h2>
   <div id="list"><p class="hint">עדיין אין דיווחים.</p></div>
   <div class="row" style="margin-top:12px">
+    <a id="mailBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:8px;padding:12px">✉️ שליחה במייל</a>
     <button type="button" id="shareBtn">📤 שליחת הסיכום</button>
     <button type="button" id="csvBtn">⬇️ הורדת קובץ Excel ‏(CSV)</button>
   </div>
@@ -152,6 +153,7 @@
 <script>
 (function () {
   var KEY = 'lights.reports.v1', NAME_KEY = 'lights.reporter';
+  var EMAILS = ['refaelga@iaa.gov.il', 'mordibe@iaa.gov.il'];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), gps = null;
 
@@ -248,6 +250,15 @@
     var text = summary();
     if (navigator.share) navigator.share({ title: 'דיווח תקלות תאורה', text: text }).catch(function () {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  });
+
+  function updateMail() {
+    var r = load();
+    $('mailBtn').href = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('דיווח תקלות תאורת חוץ ' + new Date().toLocaleDateString('he-IL') + ' (' + r.length + ' דיווחים)') + '&body=' + encodeURIComponent(summary());
+  }
+  $('mailBtn').addEventListener('click', function (e) {
+    if (!load().length) { e.preventDefault(); toast('אין דיווחים לשליחה', true); return; }
+    updateMail();
   });
 
   $('csvBtn').addEventListener('click', function () {
