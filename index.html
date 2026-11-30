@@ -134,7 +134,7 @@
     </div>
   </div>
 
-  <button type="submit" class="primary">שמירת דיווח</button>
+  <button type="submit" class="primary">שמירה ושליחה במייל</button>
 </form>
 
 <section class="card">
@@ -231,10 +231,13 @@
     var name = rep.reporter; form.reset(); $('reporter').value = name; $('when').value = nowLocal(); $('count').value = 1;
     gps = null; photoData = ''; $('gpsStatus').textContent = ''; $('photoPreview').style.display = 'none';
     render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    var mail = 'mailto:' + EMAILS.join(',') + '?subject=' + encodeURIComponent('תקלת תאורת חוץ: ' + rep.building + ' (' + rep.count + ' גופים, ' + rep.urgency + ')') + '&body=' + encodeURIComponent(summary([rep]));
+    var w = null; try { w = window.open(mail, '_blank'); } catch (e3) {}
+    if (!w) { try { window.location.href = mail; } catch (e4) {} }
   });
 
-  function summary() {
-    var r = load();
+  function summary(list) {
+    var r = list || load();
     return '💡 דיווח תקלות תאורת חוץ (' + r.length + ' דיווחים)\n\n' + r.map(function (x, i) {
       return (i + 1) + '. ' + x.building + ': ' + x.count + ' גופים, ' + x.faults.join(', ') +
         (x.fixture ? ' (' + x.fixture + ')' : '') + '\n   דחיפות: ' + x.urgency +
