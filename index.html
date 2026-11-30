@@ -142,7 +142,6 @@
   <div id="list"><p class="hint">עדיין אין דיווחים.</p></div>
   <div class="row" style="margin-top:12px">
     <a id="mailBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:8px;padding:12px">✉️ שליחה במייל</a>
-    <button type="button" id="shareBtn">📤 שליחת הסיכום</button>
     <button type="button" id="csvBtn">⬇️ הורדת קובץ Excel ‏(CSV)</button>
   </div>
   <button type="button" id="clearBtn" style="margin-top:8px;width:100%;color:var(--danger)">ניקוי הדיווחים מהמכשיר</button>
@@ -244,13 +243,6 @@
         (x.notes ? '\n   הערות: ' + x.notes : '') + '\n   ' + fmt(x.when) + ', ' + x.reporter;
     }).join('\n\n');
   }
-
-  $('shareBtn').addEventListener('click', function () {
-    if (!load().length) { toast('אין דיווחים לשליחה', true); return; }
-    var text = summary();
-    if (navigator.share) navigator.share({ title: 'דיווח תקלות תאורה', text: text }).catch(function () {});
-    else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  });
 
   function updateMail() {
     var r = load();
